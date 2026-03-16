@@ -1,0 +1,51 @@
+# GitLab CI/CD Pipeline for Risk Monitoring Dashboard
+# Demonstrates version-controlled code deployment
+
+stages:
+  - test
+  - lint
+  - deploy
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+# Run unit tests
+test:
+  stage: test
+  image: python:3.11-slim
+  before_script:
+    - pip install -r requirements.txt
+  script:
+    - python data/generate_data.py
+    - python -m pytest tests/ -v --tb=short
+  artifacts:
+    reports:
+      junit: test-results.xml
+
+# Code quality check
+lint:
+  stage: lint
+  image: python:3.11-slim
+  before_script:
+    - pip install flake8
+  script:
+    - flake8 --max-line-length=88 --ignore=E501,W503 *.py
+  allow_failure: true
+
+# Deploy (placeholder for Streamlit Cloud / server deployment)
+deploy:
+  stage: deploy
+  image: python:3.11-slim
+  script:
+    - echo "Deploying Risk Monitoring Dashboard..."
+    - echo "Application version - $CI_COMMIT_SHORT_SHA"
+    - echo "Deployment target - Streamlit Cloud"
+  only:
+    - main
+  environment:
+    name: production
+    url: https://risk-dashboard.streamlit.app
